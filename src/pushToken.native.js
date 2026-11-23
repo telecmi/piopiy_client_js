@@ -305,7 +305,10 @@ export default class PushTokenManager {
     // shape and DISPATCH THROUGH THE ROUTER: voice payloads come back to this
     // SDK; other TeleCMI SDKs in the same app (e.g. @telecmi/connle-video)
     // receive their own types; unclaimed payloads reach the app's callback.
-    _onPush( raw ) {
+    // Returns a promise that settles after the dispatch. The background
+    // handler must await it: a held invite is dispatched by a timer, and if the
+    // handler returned first, the OS can end the headless task and drop it.
+    async _onPush( raw ) {
         try {
             const data = ( raw && ( raw.data ?? raw ) ) || null;
             if ( !data || typeof data !== 'object' ) return;
@@ -317,10 +320,7 @@ export default class PushTokenManager {
             // ring immediately.
             if ( this._shouldHoldInvite( raw, data ) ) {
                 dbg( 'queued invite held ' + INVITE_HOLD_MS + 'ms for a possible cancel — uuid ' + ( data.uuid || '-' ) );
-                setTimeout( () => {
-                    try { getPushRouter().dispatch( data ); } catch ( e ) { dbg( 'held push dispatch failed —', e && e.message ); }
-                }, INVITE_HOLD_MS );
-                return;
+                await new Promise( ( resolve ) => setTimeout( resolve, INVITE_HOLD_MS ) );
             }
             getPushRouter().dispatch( data );
         } catch ( e ) {

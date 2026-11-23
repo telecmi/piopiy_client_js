@@ -302,6 +302,22 @@ export default class CallKeepBridge {
     }
 
     /**
+     * Android 14+: switch the active call's audio output to an endpoint id from
+     * the 'audioEndpoints' event (speaker, earpiece, Bluetooth, wired headset).
+     */
+    setAudioEndpoint( endpointId ) {
+        try {
+            if ( Platform.OS !== 'android' || !this.currentCallUUID || !endpointId ) return false;
+            if ( typeof RNCallKeep.setCallEndpoint !== 'function' ) return false;
+            RNCallKeep.setCallEndpoint( this.currentCallUUID, String( endpointId ) );
+            return true;
+        } catch ( e ) {
+            dbg( 'setAudioEndpoint failed:', e && e.message );
+            return false;
+        }
+    }
+
+    /**
      * Tell the system call (Android Telecom) about hold/resume. When a cellular
      * call takes over, Telecom holds our self-managed call on its own and keeps
      * the audio held after the cellular call ends, even if the app unmutes the
@@ -601,6 +617,20 @@ export default class CallKeepBridge {
         // so the audio unit attaches to CallKit's session — otherwise the call
         // answers but is silent. setCallKitAudioManaged() tells session.native.js
         // to skip its own (too-early) start on this path.
+        // Android 14+: the call's audio outputs, for the in-call output picker.
+        // Registered for every platform (iOS never sends it).
+        this._on( 'audioEndpoints', ( data ) => {
+            let list = [];
+            try { list = JSON.parse( String( ( data && data.endpoints ) || '[]' ) ); } catch ( e ) { list = []; }
+            const payload = {
+                callUUID: data && data.callUUID,
+                endpoints: Array.isArray( list ) ? list : [],
+                current: String( ( data && data.current ) || '' ),
+            };
+            this._lastAudioEndpoints = payload;
+            this.piopiy.emit( 'audioEndpoints', payload );
+        } );
+
         if ( Platform.OS === 'ios' ) {
             setCallKitAudioManaged( true );
             // Put react-native-webrtc in MANUAL audio mode at startup so its audio
@@ -644,6 +674,9 @@ export default class CallKeepBridge {
             this._on( 'didChangeAudioRoute', ( data ) => {
                 const output = String( ( data && data.output ) || '' );
                 if ( !output ) return;
+                // A Bluetooth or wired output is the user's explicit choice from the
+                // output picker: do not force the speaker state against it.
+                if ( /bluetooth|wired/i.test( output ) ) return;
                 const on = /speaker/i.test( output );
                 const lkCall = this.piopiy._livekit;
                 if ( lkCall && lkCall.isCall( null ) && typeof lkCall.setSpeaker === 'function' ) {

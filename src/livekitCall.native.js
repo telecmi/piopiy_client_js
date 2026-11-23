@@ -545,8 +545,22 @@ export default class LiveKitCall {
         }
         this.held = !!held;
         this.setMuted( !!held );
+        this._signalHold( !!held );
         dbg( held ? 'call on hold — microphone muted' : 'call resumed — microphone unmuted' );
         return true;
+    }
+
+    // Publish the hold state as a participant attribute (hold: 'true' | 'false').
+    // The server watches it and plays hold music into the room for the far end.
+    _signalHold( held ) {
+        try {
+            const lp = this.room && this.room.localParticipant;
+            if ( !lp || typeof lp.setAttributes !== 'function' ) return;
+            Promise.resolve( lp.setAttributes( { hold: held ? 'true' : 'false' } ) )
+                .catch( ( e ) => dbg( 'hold attribute failed:', e && e.message ) );
+        } catch ( e ) {
+            dbg( 'hold attribute failed:', e && e.message );
+        }
     }
 
     isHeld() {

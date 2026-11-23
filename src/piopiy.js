@@ -397,6 +397,19 @@ export default class extends EventEmitter {
         if ( this._callkeep ) this._callkeep.setMaskCallerNames( on );
     }
 
+    /**
+     * Android 14+: switch the call's audio output (speaker, earpiece, Bluetooth,
+     * wired). The list comes from the 'audioEndpoints' event.
+     */
+    setAudioEndpoint( endpointId ) {
+        return this._callkeep ? this._callkeep.setAudioEndpoint( endpointId ) : false;
+    }
+
+    /** The last 'audioEndpoints' payload ({ callUUID, endpoints, current }), or null. */
+    getAudioEndpoints() {
+        return ( this._callkeep && this._callkeep._lastAudioEndpoints ) || null;
+    }
+
 
     reRegister() {
         userAgent.re_register();
