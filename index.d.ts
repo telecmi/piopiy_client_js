@@ -187,6 +187,11 @@ export interface PiopiyIncomingCall {
   transfer_from?: string;
   /** true when the call was transferred to you, false otherwise. */
   transfer: boolean;
+  /**
+   * For a call an AI agent passed to you: a short note on what the caller wants, then the details they gave
+   * (X-AI-Summary header, one line, at most 300 characters). Absent on other calls.
+   */
+  ai_summary?: string;
   /** `'push'` when the call was delivered via a push notification. */
   transport?: 'push';
 }
