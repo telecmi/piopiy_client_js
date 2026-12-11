@@ -10,6 +10,7 @@ the exact action required.
 
 | Version | Date | Headline |
 | :--- | :--- | :--- |
+| [0.26.7](#0267---2026-12-11) | 2026-12-11 | `inComingCall.ai_summary` — what the caller wants, on calls an AI agent passed to you |
 | [0.26.6](#0266---2026-09-26) | 2026-09-26 | `inComingCall.transfer` is a boolean; `transfer_from` is the customer's number on transferred calls |
 | [0.26.5](#0265---2026-09-26) | 2026-09-26 | **ICE restart only after a 5 s grace period** (no more lost audio after a transfer or hold) + `getAuthToken()` |
 | [0.26.4](#0264---2026-08-20) | 2026-08-20 | **Two phone accounts + per-call ownership** — voice keeps the OS call UI, video gets SDK call screens, in ONE app |
@@ -37,6 +38,11 @@ the exact action required.
 | [0.13.0](#0130---2026-04-08) | 2026-04-08 | Call metadata extraction, tooling upgrade |
 
 ## Unreleased
+
+## [0.26.7] - 2026-12-11
+
+### Added
+- `inComingCall.ai_summary` (web + React Native): on a call an AI agent passed to you, a short note on what the caller wants, then the details they gave, from the `X-AI-Summary` header (one line, at most 300 characters). Absent on other calls, so apps that ignore it see no change.
 
 ## [0.26.6] - 2026-09-26
 
