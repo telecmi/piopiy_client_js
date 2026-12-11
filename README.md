@@ -382,7 +382,8 @@ The SDK uses an event-driven architecture. Listen for events using `.on(eventNam
     | `team_name` | `X-Team-Name` | Name of the team routing the call. |
     | `to_number` | `X-To-Number` | The destination number called. |
     | `transfer_from` | `X-Transfer-From` | Extension of the agent who initiated the transfer (if transferred). |
-    | `transfer` | `X-Transfer` | Additional transfer routing parameters. |
+    | `transfer` | `X-Transfer` | `true` when the call was transferred to you, `false` otherwise. Always present. |
+    | `ai_summary` | `X-AI-Summary` | For a call an AI agent passed to you: what the caller wants, then the details they gave (one line, at most 300 characters). Absent on other calls. |
   * **Payload Schema**:
     ```json
     {
@@ -391,7 +392,8 @@ The SDK uses an event-driven architecture. Listen for events using `.on(eventNam
       "team_name": "Support",
       "to_number": "13158050050",
       "transfer_from": "1002",
-      "transfer": "1001"
+      "transfer": true,
+      "ai_summary": "The caller wants a US business number and a demo. name: Ravi"
     }
     ```
 

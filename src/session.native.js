@@ -367,12 +367,14 @@ export default class {
                 var transfer_from = getHeader( 'X-Transfer-From' );
                 var transfer = getHeader( 'X-Transfer' );
                 var is_transfer = /^(true|1|yes)$/i.test(String(transfer || ''));
+                var ai_summary = getHeader( 'X-AI-Summary' );
 
                 cmi_session[ 'call_ID' ] = x_call_id || call_uuid;
                 cmi_session[ 'team_name' ] = team_name;
                 cmi_session[ 'to_number' ] = to_number;
                 cmi_session[ 'transfer_from' ] = transfer_from;
                 cmi_session[ 'transfer' ] = is_transfer;
+                cmi_session[ 'ai_summary' ] = ai_summary;
 
                 const incoming_call_payload = {
                     from: session.request.from._display_name || 'unknown'
@@ -383,6 +385,8 @@ export default class {
                 if ( transfer_from ) incoming_call_payload.transfer_from = transfer_from;
                 // true when the switch marked the call as transferred (X-Transfer header), else false
                 incoming_call_payload.transfer = is_transfer;
+                // A call an AI agent passed to you: what the caller wants (X-AI-Summary header)
+                if ( ai_summary ) incoming_call_payload.ai_summary = ai_summary;
 
                 const final_call_id = x_call_id || session.request.call_id || "";
                 if ( final_call_id ) incoming_call_payload.call_id = final_call_id;
